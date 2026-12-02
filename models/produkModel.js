@@ -1,10 +1,21 @@
 const pool = require('../config/db');
 
-const idValid = (id) => Number.isInteger(Number(id)) && Number(id) > 0;
+// ID harus bilangan bulat positif dan masih dalam batas tipe INTEGER PostgreSQL
+const idValid = (id) => /^\d+$/.test(String(id)) && Number(id) > 0 && Number(id) <= 2147483647;
 
 const ProdukModel = {
   async getAll() {
     const { rows } = await pool.query('SELECT * FROM produk ORDER BY id');
+    return rows;
+  },
+
+  // Pencarian aman: input dikirim sebagai parameter ($1), bukan disambung ke teks SQL
+  async cari(kata) {
+    const aman = String(kata).replace(/[\\%_]/g, '\\$&'); // wildcard LIKE dianggap teks biasa
+    const { rows } = await pool.query(
+      'SELECT * FROM produk WHERE nama ILIKE $1 OR deskripsi ILIKE $1 ORDER BY id',
+      [`%${aman}%`]
+    );
     return rows;
   },
 
