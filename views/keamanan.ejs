@@ -1,0 +1,27 @@
+<%- include('partials/head') %>
+<%- include('partials/nav') %>
+
+<main class="max-w-3xl mx-auto px-5 mt-10 mb-10">
+  <h1 class="font-serif text-3xl font-bold">Lab keamanan: HTML escaping</h1>
+  <p class="mt-1 text-sm text-kacang/70">Khusus praktikum di komputer lokal. Output kedua sengaja tidak aman untuk perbandingan.</p>
+
+  <form method="get" action="/keamanan" class="mt-5 flex gap-2">
+    <input name="input" value="<%= input %>" placeholder="Masukkan payload uji..."
+      class="min-w-0 flex-1 rounded border border-kacang/30 px-3 py-2 text-sm">
+    <button type="submit" class="rounded bg-cabe px-4 py-2 text-sm font-bold text-white">Kirim</button>
+  </form>
+
+  <section class="mt-6 rounded-lg border border-daun/50 bg-white p-4">
+    <h2 class="font-bold">1. Auto-escape (&lt;%= input %&gt;)</h2>
+    <div class="mt-2 rounded bg-kertas p-3 text-sm"><%= input %></div>
+  </section>
+
+  <section class="mt-4 rounded-lg border border-cabe/50 bg-white p-4">
+    <h2 class="font-bold">2. Raw HTML (&lt;%- input %&gt;), tidak aman</h2>
+    <div class="mt-2 rounded bg-kertas p-3 text-sm"><%- input %></div>
+  </section>
+
+  <p class="mt-6 text-sm"><a href="/keamanan/sql-injection" class="font-semibold text-cabe underline">Lab SQL injection</a></p>
+</main>
+
+<%- include('partials/footer') %>

@@ -3,6 +3,7 @@ const LayananModel = require('../models/layananModel');
 const PesananModel = require('../models/pesananModel');
 const config = require('../config/config');
 const { formatRupiah } = require('../utils/format');
+const { bersihkan } = require('../utils/sanitize');
 
 const PageController = {
   async home(req, res) {
@@ -39,20 +40,32 @@ const PageController = {
   },
 
   async produk(req, res) {
+    const cari = bersihkan(String(req.query.cari || '')).slice(0, 100);
     res.render('produk', {
       title: 'Kelola Produk',
       halaman: 'produk',
       app: config.app,
-      produk: await ProdukModel.getAll(),
+      produk: cari ? await ProdukModel.cari(cari) : await ProdukModel.getAll(),
+      cari,
       formatRupiah,
     });
   },
 
-    chat(req, res) {
+  chat(req, res) {
     res.render('chat', {
       title: 'Tanya Asisten',
       halaman: 'chat',
       app: config.app,
+    });
+  },
+
+  // Halaman uji HTML escaping, hanya dipakai kalau ENABLE_SECURITY_LAB=true (lihat routes/pageRoutes.js)
+  keamananLab(req, res) {
+    res.render('keamanan', {
+      title: 'Lab Keamanan',
+      halaman: 'keamanan',
+      app: config.app,
+      input: String(req.query.input || '').slice(0, 300), // sengaja TIDAK disanitasi
     });
   },
 

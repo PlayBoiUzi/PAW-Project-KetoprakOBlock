@@ -1,0 +1,43 @@
+<%- include('partials/head') %>
+<%- include('partials/nav') %>
+
+<main class="max-w-4xl mx-auto px-5 mt-10 mb-10">
+  <h1 class="font-serif text-3xl font-bold">Lab keamanan: SQL injection</h1>
+  <p class="mt-1 text-sm text-kacang/70">Khusus praktikum di komputer lokal. Kolom kanan sengaja rentan untuk perbandingan.</p>
+
+  <form method="get" action="/keamanan/sql-injection" class="mt-5 flex gap-2">
+    <input name="q" value="<%= q %>" placeholder="Coba: ' OR '1'='1"
+      class="min-w-0 flex-1 rounded border border-kacang/30 px-3 py-2 text-sm">
+    <button type="submit" class="rounded bg-cabe px-4 py-2 text-sm font-bold text-white">Cari</button>
+  </form>
+
+  <% if (q) { %>
+    <div class="mt-6 grid gap-4 md:grid-cols-2">
+      <section class="rounded-lg border border-daun/50 bg-white p-4">
+        <h2 class="font-bold">AMAN (parameterized query)</h2>
+        <p class="mt-1 text-xs text-kacang/70">Input dikirim sebagai <code>$1</code>, bukan bagian dari SQL.</p>
+        <p class="mt-2 text-sm font-semibold"><%= aman.length %> produk</p>
+        <ul class="mt-1 list-disc pl-5 text-sm">
+          <% aman.forEach(function (p) { %><li><%= p.nama %></li><% }) %>
+        </ul>
+      </section>
+
+      <section class="rounded-lg border border-cabe/50 bg-white p-4">
+        <h2 class="font-bold">RENTAN (string SQL disambung manual)</h2>
+        <p class="mt-1 break-all text-xs text-kacang/70">Query: <code><%= sqlRentan %></code></p>
+        <% if (errorRentan) { %>
+          <p class="mt-2 text-sm text-red-700">Error: <%= errorRentan %></p>
+        <% } else { %>
+          <p class="mt-2 text-sm font-semibold"><%= rentan.length %> produk</p>
+          <ul class="mt-1 list-disc pl-5 text-sm">
+            <% rentan.forEach(function (p) { %><li><%= p.nama %></li><% }) %>
+          </ul>
+        <% } %>
+      </section>
+    </div>
+  <% } %>
+
+  <p class="mt-6 text-sm"><a href="/keamanan" class="font-semibold text-cabe underline">Lab HTML escaping</a></p>
+</main>
+
+<%- include('partials/footer') %>

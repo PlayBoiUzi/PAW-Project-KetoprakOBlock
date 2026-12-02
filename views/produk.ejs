@@ -35,7 +35,16 @@
     <div id="hasil" class="sm:col-span-2 hidden rounded-lg p-3 text-sm" role="status"></div>
   </form>
 
-  <div class="mt-8 overflow-x-auto rounded-lg bg-white border border-kacang/15">
+  <form method="get" action="/produk" class="mt-8 flex gap-2">
+    <input name="cari" value="<%= cari %>" maxlength="100" placeholder="Cari produk..."
+      class="min-w-0 flex-1 rounded border border-kacang/30 px-3 py-2 text-sm">
+    <button type="submit" class="rounded bg-kacang px-4 py-2 text-sm font-bold text-kertas">Cari</button>
+  </form>
+  <% if (cari) { %>
+    <p class="mt-2 text-sm text-kacang/70">Hasil pencarian untuk: <strong><%= cari %></strong> (<%= produk.length %> produk)</p>
+  <% } %>
+
+  <div class="mt-4 overflow-x-auto rounded-lg bg-white border border-kacang/15">
     <table class="w-full text-sm">
       <thead class="bg-kacang/5 text-left">
         <tr><th class="p-3">ID</th><th class="p-3">Nama</th><th class="p-3">Kategori</th><th class="p-3">Harga</th><th class="p-3">Status</th><th class="p-3">Aksi</th></tr>
@@ -90,7 +99,7 @@
       $('f-nama').value = p.nama;
       $('f-kategori').value = p.kategori;
       $('f-harga').value = p.harga;
-      $('f-kustomisasi').value = p.kustomisasi.join(', ');
+      $('f-kustomisasi').value = (p.kustomisasi || []).join(', ');
       $('f-deskripsi').value = p.deskripsi;
       $('f-tersedia').checked = p.tersedia;
       $('judul-form').textContent = 'Edit produk #' + p.id;
