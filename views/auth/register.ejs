@@ -1,0 +1,48 @@
+<%- include('../partials/head') %>
+<%- include('../partials/nav') %>
+
+<main class="max-w-md mx-auto px-5 mt-12 page-enter">
+  <div class="rounded-lg bg-white border border-kacang/15 p-6 shadow-sm">
+    <span class="inline-block rounded bg-daun/10 text-daun px-2.5 py-0.5 text-xs font-bold uppercase">Pendaftaran Staff</span>
+    <h1 class="mt-3 font-serif text-2xl font-bold">Daftar Akun Pelayan</h1>
+    <p class="mt-1 text-sm text-kacang/70">Buat akun pelayan untuk membantu operasional antrean dapur. Pembeli bisa langsung pesan tanpa login.</p>
+
+    <% if (errors && errors.length > 0) { %>
+      <div class="mt-4 rounded-lg bg-red-100 text-red-900 p-3 text-sm" role="alert">
+        <ul class="list-disc ml-4 space-y-0.5">
+          <% errors.forEach(function (err) { %>
+            <li><%= err %></li>
+          <% }) %>
+        </ul>
+      </div>
+    <% } %>
+
+    <form method="post" action="/register" class="mt-5 space-y-4">
+      <label class="block text-sm font-semibold">Nama lengkap
+        <input name="nama" type="text" value="<%= (form && form.nama) || '' %>" required minlength="2" maxlength="100"
+          class="mt-1 w-full rounded border border-kacang/30 px-3 py-2 font-normal" placeholder="Contoh: Budi Santoso">
+      </label>
+      <label class="block text-sm font-semibold">Username
+        <input name="username" type="text" value="<%= (form && form.username) || '' %>" required minlength="3" maxlength="30" pattern="[a-zA-Z0-9_]+"
+          class="mt-1 w-full rounded border border-kacang/30 px-3 py-2 font-normal" placeholder="Huruf, angka, atau underscore">
+      </label>
+      <label class="block text-sm font-semibold">Password
+        <input name="password" type="password" required minlength="6" maxlength="100" autocomplete="new-password"
+          class="mt-1 w-full rounded border border-kacang/30 px-3 py-2 font-normal" placeholder="Minimal 6 karakter">
+      </label>
+      <label class="block text-sm font-semibold">Konfirmasi password
+        <input name="konfirmasiPassword" type="password" required minlength="6" maxlength="100" autocomplete="new-password"
+          class="mt-1 w-full rounded border border-kacang/30 px-3 py-2 font-normal" placeholder="Ulangi password">
+      </label>
+      <button type="submit" class="ripple-host btn-interactive w-full rounded bg-daun px-5 py-2.5 font-bold text-white hover:bg-green-800">
+        Daftar sebagai Pelayan
+      </button>
+    </form>
+
+    <div class="mt-5 pt-4 border-t border-kacang/10 text-sm text-kacang/80">
+      <p>Sudah punya akun? <a href="/login" class="font-bold text-cabe hover:underline">Login pelayan</a></p>
+    </div>
+  </div>
+</main>
+
+<%- include('../partials/footer') %>

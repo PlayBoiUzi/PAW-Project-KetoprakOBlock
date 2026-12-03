@@ -1,0 +1,161 @@
+<%- include('../partials/head') %>
+<%- include('../partials/nav') %>
+
+<main class="max-w-5xl mx-auto px-5 mt-10 page-enter">
+  <div class="flex items-start justify-between gap-4 flex-wrap">
+    <div>
+      <span class="inline-block rounded bg-cabe text-white px-2.5 py-0.5 text-xs font-bold uppercase">Area Pemilik</span>
+      <h1 class="mt-2 font-serif text-3xl font-bold">Kelola Akun Staff</h1>
+      <p class="mt-1 text-sm text-kacang/70">Tambah, ubah peran, aktif/nonaktifkan, atau hapus akun pelayan & pemilik.</p>
+    </div>
+    <div class="flex gap-2 flex-wrap text-sm font-semibold">
+      <a href="/admin" class="rounded border border-kacang/25 bg-white px-3.5 py-2 hover:bg-kacang/5">Ringkasan</a>
+      <a href="/admin/produk" class="rounded border border-kacang/25 bg-white px-3.5 py-2 hover:bg-kacang/5">Kelola Produk</a>
+      <a href="/admin/users" class="rounded bg-kacang text-kertas px-3.5 py-2">Kelola Akun</a>
+    </div>
+  </div>
+
+  <form id="form-user" class="mt-6 grid gap-4 sm:grid-cols-2 rounded-lg bg-white border border-kacang/15 p-5" novalidate>
+    <h2 id="judul-form-user" class="sm:col-span-2 font-bold text-lg">Tambah akun baru</h2>
+    <input type="hidden" id="u-id">
+    <label class="block text-sm font-semibold">Nama lengkap
+      <input id="u-nama" type="text" class="mt-1 w-full rounded border border-kacang/30 px-3 py-2 font-normal" placeholder="Contoh: Siti Aminah">
+    </label>
+    <label class="block text-sm font-semibold">Username
+      <input id="u-username" type="text" class="mt-1 w-full rounded border border-kacang/30 px-3 py-2 font-normal" placeholder="Huruf, angka, underscore">
+    </label>
+    <label class="block text-sm font-semibold">Role
+      <select id="u-role" class="mt-1 w-full rounded border border-kacang/30 px-3 py-2 font-normal bg-white">
+        <option value="pelayan">Pelayan (Antrean Dapur)</option>
+        <option value="pemilik">Pemilik (Full Admin)</option>
+      </select>
+    </label>
+    <label class="block text-sm font-semibold">Password <span id="u-pass-hint" class="font-normal text-xs text-kacang/60">(minimal 6 karakter)</span>
+      <input id="u-password" type="password" class="mt-1 w-full rounded border border-kacang/30 px-3 py-2 font-normal" placeholder="Password">
+    </label>
+    <label class="inline-flex items-center gap-2 text-sm font-semibold sm:col-span-2">
+      <input id="u-aktif" type="checkbox" checked> Akun aktif (boleh login)
+    </label>
+    <div class="sm:col-span-2 flex gap-3">
+      <button type="submit" class="rounded bg-cabe px-5 py-2 font-bold text-white hover:bg-red-700">Simpan</button>
+      <button type="button" id="btn-batal-user" class="hidden rounded border border-kacang/30 px-5 py-2 font-bold">Batal edit</button>
+    </div>
+    <div id="user-hasil" class="sm:col-span-2 hidden rounded-lg p-3 text-sm" role="status"></div>
+  </form>
+
+  <div class="mt-6 overflow-x-auto rounded-lg bg-white border border-kacang/15">
+    <table class="w-full text-sm">
+      <thead class="bg-kacang/5 text-left">
+        <tr>
+          <th class="p-3">ID</th>
+          <th class="p-3">Nama</th>
+          <th class="p-3">Username</th>
+          <th class="p-3">Role</th>
+          <th class="p-3">Status</th>
+          <th class="p-3">Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% users.forEach(function (u) { %>
+          <tr class="border-t border-kacang/10" data-user="<%= JSON.stringify(u) %>">
+            <td class="p-3"><%= u.id %></td>
+            <td class="p-3 font-semibold"><%= u.nama %></td>
+            <td class="p-3"><code><%= u.username %></code></td>
+            <td class="p-3">
+              <span class="rounded px-2 py-0.5 text-xs font-bold <%= u.role === 'pemilik' ? 'bg-cabe/10 text-cabe' : 'bg-daun/10 text-daun' %>">
+                <%= u.role %>
+              </span>
+            </td>
+            <td class="p-3"><%= u.aktif ? 'Aktif' : 'Nonaktif' %></td>
+            <td class="p-3 whitespace-nowrap space-x-1">
+              <button data-aksi="edit" class="rounded bg-daun px-3 py-1 font-bold text-white">Edit</button>
+              <% if (u.id !== user.id) { %>
+                <button data-aksi="hapus" class="rounded bg-cabe px-3 py-1 font-bold text-white">Hapus</button>
+              <% } else { %>
+                <span class="text-xs text-kacang/60 px-2">(Anda)</span>
+              <% } %>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</main>
+
+<%- include('../partials/footer') %>
+
+<script nonce="<%= locals.cspNonce || '' %>">
+  var $ = function (id) { return document.getElementById(id); };
+  var hasil = $('user-hasil');
+
+  function tampil(pesan, ok) {
+    hasil.className = 'sm:col-span-2 rounded-lg p-3 text-sm ' + (ok ? 'bg-green-100 text-green-900' : 'bg-red-100 text-red-900');
+    hasil.textContent = Array.isArray(pesan) ? pesan.join(' ') : pesan;
+  }
+
+  function resetForm() {
+    $('form-user').reset();
+    $('u-id').value = '';
+    $('u-username').disabled = false;
+    $('u-aktif').checked = true;
+    $('u-pass-hint').textContent = '(minimal 6 karakter)';
+    $('judul-form-user').textContent = 'Tambah akun baru';
+    $('btn-batal-user').classList.add('hidden');
+  }
+
+  $('btn-batal-user').addEventListener('click', resetForm);
+
+  document.querySelector('tbody').addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-aksi]');
+    if (!btn) return;
+    var u = JSON.parse(btn.closest('tr').dataset.user);
+
+    if (btn.dataset.aksi === 'edit') {
+      $('u-id').value = u.id;
+      $('u-nama').value = u.nama;
+      $('u-username').value = u.username;
+      $('u-username').disabled = true;
+      $('u-role').value = u.role;
+      $('u-password').value = '';
+      $('u-pass-hint').textContent = '(kosongkan jika tidak ingin ubah password)';
+      $('u-aktif').checked = u.aktif;
+      $('judul-form-user').textContent = 'Edit akun #' + u.id + ' (' + u.username + ')';
+      $('btn-batal-user').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+
+    if (!confirm('Hapus akun "' + u.username + '"?')) return;
+    fetch('/api/admin/users/' + u.id, { method: 'DELETE' })
+      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+      .then(function (res) {
+        if (!res.ok) return tampil(res.d.pesan, false);
+        location.reload();
+      })
+      .catch(function () { tampil('Gagal menghapus akun.', false); });
+  });
+
+  $('form-user').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var id = $('u-id').value;
+    var body = {
+      nama: $('u-nama').value,
+      role: $('u-role').value,
+      aktif: $('u-aktif').checked
+    };
+    if (!id) body.username = $('u-username').value;
+    if ($('u-password').value) body.password = $('u-password').value;
+
+    fetch(id ? '/api/admin/users/' + id : '/api/admin/users', {
+      method: id ? 'PATCH' : 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    })
+      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+      .then(function (res) {
+        if (!res.ok) return tampil(res.d.pesan, false);
+        location.reload();
+      })
+      .catch(function () { tampil('Server tidak merespons.', false); });
+  });
+</script>

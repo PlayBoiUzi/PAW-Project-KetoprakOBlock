@@ -1,9 +1,19 @@
 <%- include('partials/head') %>
 <%- include('partials/nav') %>
 
-<main class="max-w-5xl mx-auto px-5 mt-10">
-  <h1 class="font-serif text-3xl font-bold">Kelola produk</h1>
-  <p class="mt-1 text-sm text-kacang/70">Data dari tabel <code>produk</code> di PostgreSQL lewat <code>/api/produk</code>.</p>
+<main class="max-w-5xl mx-auto px-5 mt-10 page-enter">
+  <div class="flex items-start justify-between gap-4 flex-wrap">
+    <div>
+      <span class="inline-block rounded bg-cabe text-white px-2.5 py-0.5 text-xs font-bold uppercase">Area Pemilik</span>
+      <h1 class="mt-2 font-serif text-3xl font-bold">Kelola produk</h1>
+      <p class="mt-1 text-sm text-kacang/70">Data dari tabel <code>produk</code> di PostgreSQL lewat <code>/api/produk</code>.</p>
+    </div>
+    <div class="flex gap-2 flex-wrap text-sm font-semibold">
+      <a href="/admin" class="rounded border border-kacang/25 bg-white px-3.5 py-2 hover:bg-kacang/5">Ringkasan</a>
+      <a href="/admin/produk" class="rounded bg-kacang text-kertas px-3.5 py-2">Kelola Produk</a>
+      <a href="/admin/users" class="rounded border border-kacang/25 bg-white px-3.5 py-2 hover:bg-kacang/5">Kelola Akun</a>
+    </div>
+  </div>
 
   <form id="form-produk" class="mt-6 grid gap-4 sm:grid-cols-2 rounded-lg bg-white border border-kacang/15 p-5" novalidate>
     <h2 id="judul-form" class="sm:col-span-2 font-bold text-lg">Tambah produk</h2>
@@ -35,7 +45,7 @@
     <div id="hasil" class="sm:col-span-2 hidden rounded-lg p-3 text-sm" role="status"></div>
   </form>
 
-  <form method="get" action="/produk" class="mt-8 flex gap-2">
+  <form method="get" action="/admin/produk" class="mt-8 flex gap-2">
     <input name="cari" value="<%= cari %>" maxlength="100" placeholder="Cari produk..."
       class="min-w-0 flex-1 rounded border border-kacang/30 px-3 py-2 text-sm">
     <button type="submit" class="rounded bg-kacang px-4 py-2 text-sm font-bold text-kertas">Cari</button>
@@ -70,7 +80,7 @@
 
 <%- include('partials/footer') %>
 
-<script>
+<script nonce="<%= locals.cspNonce || '' %>">
   var $ = function (id) { return document.getElementById(id); };
   var hasil = $('hasil');
 

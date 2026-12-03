@@ -5,12 +5,17 @@ const config = require('./config/config');
 const pool = require('./config/db');
 const logger = require('./middlewares/logger');
 const securityHeaders = require('./middlewares/securityHeaders');
+const { attachUser } = require('./middlewares/auth');
+const authRoutes = require('./routes/authRoutes');
+const adminRoutes = require('./routes/adminRoutes');
 const pageRoutes = require('./routes/pageRoutes');
 const apiRoutes = require('./routes/apiRoutes');
 const chatRoutes = require('./routes/chatRoutes');
 const PageController = require('./controllers/pageController');
+const UserModel = require('./models/userModel');
 
 const app = express();
+app.disable('x-powered-by');
 
 // View engine: EJS
 app.set('view engine', 'ejs');
@@ -23,8 +28,11 @@ app.use(securityHeaders);
 // Parser body JSON dan form (dengan batas ukuran)
 app.use(express.json({ limit: '50kb' }));
 app.use(express.urlencoded({ extended: true, limit: '50kb' }));
+app.use(attachUser);
 
 // Routes
+app.use('/', authRoutes);
+app.use('/admin', adminRoutes);
 app.use('/', pageRoutes);
 app.use('/api/chat', chatRoutes);
 app.use('/api', apiRoutes);
@@ -63,6 +71,7 @@ async function saatMulai() {
   try {
     await pool.query('SELECT 1');
     console.log('Database PostgreSQL terhubung.');
+    await UserModel.ensureTableAndSeed();
   } catch (err) {
     console.error('Database GAGAL terhubung:', err.message);
   }

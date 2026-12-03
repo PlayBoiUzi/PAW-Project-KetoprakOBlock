@@ -1,8 +1,50 @@
-  <footer class="border-t border-kacang/15 mt-16">
-    <div class="max-w-5xl mx-auto px-5 py-6 text-sm text-kacang/70 flex flex-wrap justify-between gap-2">
+  <footer class="border-t border-kacang/15 mt-auto pt-0">
+    <div class="max-w-5xl mx-auto px-5 py-6 text-sm text-kacang/70 flex flex-wrap justify-between gap-2 mt-12">
       <span><%= app.name %> <%= app.version %></span>
       <span><%= app.author %> (<%= app.nim %>)</span>
     </div>
   </footer>
+  <script nonce="<%= locals.cspNonce || '' %>">
+    (function () {
+      var bar = document.getElementById('nav-progress');
+      function startBar() {
+        if (!bar) return;
+        bar.style.opacity = '1';
+        bar.style.width = '72%';
+      }
+
+      document.querySelectorAll('.stagger-item').forEach(function (el, idx) {
+        el.style.animationDelay = Math.min(idx * 45, 360) + 'ms';
+      });
+
+      document.addEventListener('pointerdown', function (e) {
+        var host = e.target.closest('.ripple-host');
+        if (!host) return;
+        var rect = host.getBoundingClientRect();
+        var size = Math.max(rect.width, rect.height) * 1.8;
+        var dot = document.createElement('span');
+        dot.className = 'ripple-dot';
+        dot.style.width = size + 'px';
+        dot.style.height = size + 'px';
+        dot.style.left = (e.clientX - rect.left) + 'px';
+        dot.style.top = (e.clientY - rect.top) + 'px';
+        host.appendChild(dot);
+        setTimeout(function () { dot.remove(); }, 600);
+      });
+
+      document.addEventListener('click', function (e) {
+        var a = e.target.closest('a[href]');
+        if (!a) return;
+        var href = a.getAttribute('href');
+        if (href && href.startsWith('/') && !href.startsWith('//') && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
+          startBar();
+        }
+      });
+
+      document.addEventListener('submit', function () {
+        startBar();
+      });
+    })();
+  </script>
 </body>
 </html>

@@ -1,13 +1,41 @@
-<% var aktif = locals.halaman || ''; %>
-<nav class="bg-kacang text-kertas border-b border-kertas/10">
+<% var aktif = locals.halaman || ''; var akun = locals.user || null; %>
+<nav class="sticky top-0 z-40 bg-kacang/95 backdrop-blur text-kertas border-b border-kertas/15 shadow-sm">
   <div class="max-w-5xl mx-auto px-5 py-3 flex items-center justify-between gap-4 flex-wrap">
-    <a href="/" class="font-serif font-bold text-lg"><%= app.name %></a>
-    <div class="flex gap-1 text-sm font-semibold">
-      <a href="/" class="px-3 py-1.5 rounded <%= aktif === 'beranda' ? 'bg-kertas text-kacang' : 'hover:bg-kertas/10' %>">Beranda</a>
-      <a href="/pesan" class="px-3 py-1.5 rounded <%= aktif === 'pesan' ? 'bg-kertas text-kacang' : 'hover:bg-kertas/10' %>">Buat pesanan</a>
-      <a href="/pesanan" class="px-3 py-1.5 rounded <%= aktif === 'pesanan' ? 'bg-kertas text-kacang' : 'hover:bg-kertas/10' %>">Antrean dapur</a>
-      <a href="/produk" class="px-3 py-1.5 rounded <%= aktif === 'produk' ? 'bg-kertas text-kacang' : 'hover:bg-kertas/10' %>">Kelola produk</a>
-      <a href="/chat" class="px-3 py-1.5 rounded <%= aktif === 'chat' ? 'bg-kertas text-kacang' : 'hover:bg-kertas/10' %>">Tanya AI</a>
+    <a href="/" class="font-serif font-bold text-lg tracking-tight flex items-center gap-2 transition-transform duration-150 hover:scale-[1.02]">
+      <span class="inline-block h-2.5 w-2.5 rounded-full bg-cabe"></span>
+      <span><%= app.name %></span>
+    </a>
+
+    <div class="flex items-center gap-1 text-sm font-semibold flex-wrap">
+      <a href="/" class="ripple-host btn-interactive px-3 py-1.5 rounded-md <%= aktif === 'beranda' ? 'bg-kertas text-kacang shadow-sm' : 'hover:bg-kertas/10' %>">Beranda</a>
+      <a href="/pesan" class="ripple-host btn-interactive px-3 py-1.5 rounded-md <%= aktif === 'pesan' ? 'bg-kertas text-kacang shadow-sm' : 'hover:bg-kertas/10' %>">Buat pesanan</a>
+
+      <% if (akun) { %>
+        <a href="/pesanan" class="ripple-host btn-interactive px-3 py-1.5 rounded-md <%= aktif === 'pesanan' ? 'bg-kertas text-kacang shadow-sm' : 'hover:bg-kertas/10' %>">Antrean dapur</a>
+      <% } %>
+
+      <% if (akun && akun.role === 'pemilik') { %>
+        <a href="/admin" class="ripple-host btn-interactive px-3 py-1.5 rounded-md <%= aktif === 'admin' ? 'bg-kertas text-kacang shadow-sm' : 'hover:bg-kertas/10' %>">Admin</a>
+        <a href="/admin/produk" class="ripple-host btn-interactive px-3 py-1.5 rounded-md <%= aktif === 'produk' ? 'bg-kertas text-kacang shadow-sm' : 'hover:bg-kertas/10' %>">Kelola produk</a>
+        <a href="/admin/users" class="ripple-host btn-interactive px-3 py-1.5 rounded-md <%= aktif === 'admin-users' ? 'bg-kertas text-kacang shadow-sm' : 'hover:bg-kertas/10' %>">Kelola akun</a>
+      <% } %>
+
+      <a href="/chat" class="ripple-host btn-interactive px-3 py-1.5 rounded-md <%= aktif === 'chat' ? 'bg-kertas text-kacang shadow-sm' : 'hover:bg-kertas/10' %>">Tanya AI</a>
+    </div>
+
+    <div class="flex items-center gap-2 text-xs font-semibold">
+      <% if (akun) { %>
+        <span class="rounded-full bg-kertas/15 px-3 py-1 text-kertas">
+          <%= akun.nama %> (<%= akun.role %>)
+        </span>
+        <form method="post" action="/logout" class="inline">
+          <button type="submit" class="ripple-host btn-interactive rounded-md bg-cabe px-3 py-1.5 text-white hover:bg-red-700">Logout</button>
+        </form>
+      <% } else { %>
+        <a href="/login" class="ripple-host btn-interactive px-3 py-1.5 rounded-md <%= aktif === 'login' ? 'bg-kertas text-kacang' : 'hover:bg-kertas/10' %>">Login</a>
+        <a href="/register" class="ripple-host btn-interactive px-3 py-1.5 rounded-md border border-kertas/30 <%= aktif === 'register' ? 'bg-kertas text-kacang' : 'hover:bg-kertas/10' %>">Daftar</a>
+        <a href="/admin/login" class="ripple-host btn-interactive px-3 py-1.5 rounded-md bg-cabe text-white hover:bg-red-700">Admin</a>
+      <% } %>
     </div>
   </div>
 </nav>

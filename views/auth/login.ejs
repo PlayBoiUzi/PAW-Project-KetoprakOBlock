@@ -1,0 +1,42 @@
+<%- include('../partials/head') %>
+<%- include('../partials/nav') %>
+
+<main class="max-w-md mx-auto px-5 mt-12 page-enter">
+  <div class="rounded-lg bg-white border border-kacang/15 p-6 shadow-sm">
+    <span class="inline-block rounded bg-daun/10 text-daun px-2.5 py-0.5 text-xs font-bold uppercase">Area Pelayan</span>
+    <h1 class="mt-3 font-serif text-2xl font-bold">Login Pelayan</h1>
+    <p class="mt-1 text-sm text-kacang/70">Masuk untuk memantau antrean dapur dan memperbarui status pesanan.</p>
+
+    <% if (errors && errors.length > 0) { %>
+      <div class="mt-4 rounded-lg bg-red-100 text-red-900 p-3 text-sm" role="alert">
+        <ul class="list-disc ml-4 space-y-0.5">
+          <% errors.forEach(function (err) { %>
+            <li><%= err %></li>
+          <% }) %>
+        </ul>
+      </div>
+    <% } %>
+
+    <form method="post" action="/login" class="mt-5 space-y-4">
+      <input type="hidden" name="next" value="<%= next || '' %>">
+      <label class="block text-sm font-semibold">Username
+        <input name="username" type="text" value="<%= username || '' %>" required autocomplete="username"
+          class="mt-1 w-full rounded border border-kacang/30 px-3 py-2 font-normal" placeholder="Contoh: pelayan">
+      </label>
+      <label class="block text-sm font-semibold">Password
+        <input name="password" type="password" required autocomplete="current-password"
+          class="mt-1 w-full rounded border border-kacang/30 px-3 py-2 font-normal" placeholder="Masukkan password">
+      </label>
+      <button type="submit" class="ripple-host btn-interactive w-full rounded bg-cabe px-5 py-2.5 font-bold text-white hover:bg-red-700">
+        Masuk
+      </button>
+    </form>
+
+    <div class="mt-5 pt-4 border-t border-kacang/10 text-sm text-kacang/80 space-y-2">
+      <p>Belum punya akun pelayan? <a href="/register" class="font-bold text-cabe hover:underline">Daftar di sini</a></p>
+      <p>Anda pemilik warung? <a href="/admin/login" class="font-bold text-kacang hover:underline">Masuk ke Panel Admin</a></p>
+    </div>
+  </div>
+</main>
+
+<%- include('../partials/footer') %>

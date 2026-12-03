@@ -3,9 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
   <title><%= title %> | <%= app.name %></title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
+  <script nonce="<%= locals.cspNonce || '' %>" src="https://cdn.tailwindcss.com"></script>
+  <script nonce="<%= locals.cspNonce || '' %>">
     tailwind.config = {
       theme: {
         extend: {
@@ -15,5 +16,85 @@
       }
     };
   </script>
+  <style>
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes popBounce {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.16); }
+      100% { transform: scale(1); }
+    }
+    @keyframes rippleExpand {
+      from { transform: translate(-50%, -50%) scale(0); opacity: 0.45; }
+      to { transform: translate(-50%, -50%) scale(1); opacity: 0; }
+    }
+    @keyframes slideDownIn {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .page-enter {
+      animation: fadeSlideUp 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .stagger-item {
+      animation: fadeSlideUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .card-interactive {
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease, background-color 0.22s ease;
+    }
+    .card-interactive:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 10px 24px -8px rgba(59, 35, 22, 0.16);
+      border-color: rgba(200, 50, 30, 0.35);
+    }
+    .card-interactive:active {
+      transform: translateY(-1px) scale(0.99);
+    }
+    .btn-interactive {
+      transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+    }
+    .btn-interactive:hover:not(:disabled) {
+      box-shadow: 0 6px 14px -4px rgba(59, 35, 22, 0.24);
+    }
+    .btn-interactive:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+    .qty-pop {
+      animation: popBounce 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .slide-down {
+      animation: slideDownIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .ripple-host {
+      position: relative;
+      overflow: hidden;
+    }
+    .ripple-dot {
+      position: absolute;
+      border-radius: 9999px;
+      pointer-events: none;
+      background: rgba(200, 50, 30, 0.22);
+      animation: rippleExpand 0.55s ease-out forwards;
+    }
+    #nav-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, #c8321e, #f59e0b);
+      z-index: 100;
+      transition: width 0.28s ease, opacity 0.2s ease;
+      opacity: 0;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
 </head>
-<body class="bg-kertas text-kacang font-sans antialiased">
+<body class="bg-kertas text-kacang font-sans antialiased min-h-screen flex flex-col">
+<div id="nav-progress" aria-hidden="true"></div>

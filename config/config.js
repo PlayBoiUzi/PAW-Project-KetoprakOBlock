@@ -8,6 +8,7 @@ module.exports = {
     author: 'M Dzaky Rafi Al Aziz',
     nim: '20240140185', },
   port: process.env.PORT || 3000,
+  sessionSecret: process.env.SESSION_SECRET || 'ketoprak-oblock-dev-secret-ganti-di-env',
   logFile: path.join(__dirname, '..', 'logs', 'logger.md'),
   db: {
     host: process.env.DB_HOST,

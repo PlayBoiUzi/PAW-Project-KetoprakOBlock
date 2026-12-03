@@ -1,0 +1,41 @@
+<%- include('../partials/head') %>
+<%- include('../partials/nav') %>
+
+<main class="max-w-md mx-auto px-5 mt-12 page-enter">
+  <div class="rounded-lg bg-kacang text-kertas p-6 shadow-md border border-kacang">
+    <span class="inline-block rounded bg-cabe px-2.5 py-0.5 text-xs font-bold uppercase text-white">Panel Pemilik / Admin</span>
+    <h1 class="mt-3 font-serif text-2xl font-bold">Login Admin</h1>
+    <p class="mt-1 text-sm text-kertas/75">Halaman login terpisah khusus pemilik warung untuk mengelola menu, laporan omzet, dan akun pelayan.</p>
+
+    <% if (errors && errors.length > 0) { %>
+      <div class="mt-4 rounded-lg bg-red-100 text-red-900 p-3 text-sm" role="alert">
+        <ul class="list-disc ml-4 space-y-0.5">
+          <% errors.forEach(function (err) { %>
+            <li><%= err %></li>
+          <% }) %>
+        </ul>
+      </div>
+    <% } %>
+
+    <form method="post" action="/admin/login" class="mt-5 space-y-4">
+      <input type="hidden" name="next" value="<%= next || '' %>">
+      <label class="block text-sm font-semibold">Username Pemilik
+        <input name="username" type="text" value="<%= username || '' %>" required autocomplete="username"
+          class="mt-1 w-full rounded border border-kertas/30 bg-white text-kacang px-3 py-2 font-normal" placeholder="Contoh: pemilik">
+      </label>
+      <label class="block text-sm font-semibold">Password
+        <input name="password" type="password" required autocomplete="current-password"
+          class="mt-1 w-full rounded border border-kertas/30 bg-white text-kacang px-3 py-2 font-normal" placeholder="Masukkan password pemilik">
+      </label>
+      <button type="submit" class="ripple-host btn-interactive w-full rounded bg-cabe px-5 py-2.5 font-bold text-white hover:bg-red-700">
+        Masuk ke Panel Admin
+      </button>
+    </form>
+
+    <div class="mt-5 pt-4 border-t border-kertas/15 text-sm text-kertas/80">
+      <p>Anda pelayan / staff dapur? <a href="/login" class="font-bold text-white underline">Login di halaman Pelayan</a></p>
+    </div>
+  </div>
+</main>
+
+<%- include('../partials/footer') %>

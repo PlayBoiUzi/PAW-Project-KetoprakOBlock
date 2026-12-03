@@ -1,15 +1,18 @@
 <%- include('partials/head') %>
 <%- include('partials/nav') %>
 
-<main class="max-w-5xl mx-auto px-5 mt-10">
+<main class="max-w-5xl mx-auto px-5 mt-10 page-enter">
   <h1 class="font-serif text-3xl font-bold">Antrean dapur</h1>
   <p class="mt-1 text-sm text-kacang/70">Data dari <code>GET /api/pesanan</code>. Ubah status lewat <code>PATCH /api/pesanan/:id/status</code>.</p>
 
-  <section class="mt-6 grid gap-3 grid-cols-2 lg:grid-cols-4">
-    <div class="rounded-lg bg-white border border-kacang/15 p-4">
-      <p class="text-xs text-kacang/70">Omzet hari ini</p>
-      <p class="mt-1 text-xl font-bold text-cabe"><%= formatRupiah(ringkasan.omzet) %></p>
-    </div>
+  <% var isPemilik = locals.user && locals.user.role === 'pemilik'; %>
+  <section class="mt-6 grid gap-3 grid-cols-2 <%= isPemilik ? 'lg:grid-cols-4' : 'lg:grid-cols-3' %>">
+    <% if (isPemilik) { %>
+      <div class="rounded-lg bg-white border border-kacang/15 p-4">
+        <p class="text-xs text-kacang/70">Omzet hari ini</p>
+        <p class="mt-1 text-xl font-bold text-cabe"><%= formatRupiah(ringkasan.omzet) %></p>
+      </div>
+    <% } %>
     <div class="rounded-lg bg-white border border-kacang/15 p-4">
       <p class="text-xs text-kacang/70">Pesanan hari ini</p>
       <p class="mt-1 text-xl font-bold"><%= ringkasan.total_pesanan %></p>
@@ -37,7 +40,7 @@
   <% } else { %>
     <ul class="mt-8 space-y-4">
       <% pesanan.forEach(function (p) { %>
-        <li class="rounded-lg bg-white border border-kacang/15 p-5">
+        <li class="stagger-item card-interactive rounded-xl bg-white border border-kacang/15 p-5">
           <div class="flex items-start justify-between gap-3 flex-wrap">
             <div>
               <h2 class="font-bold text-lg"><%= p.kode %> <span class="font-normal">atas nama <%= p.nama %></span></h2>
@@ -66,7 +69,7 @@
             <p class="font-bold">Total <%= formatRupiah(p.total) %></p>
             <% if (berikut[p.status]) { %>
               <button data-id="<%= p.id %>" data-status="<%= berikut[p.status][0] %>"
-                      class="btn-status rounded bg-daun px-4 py-2 text-sm font-bold text-white hover:bg-green-800">
+                      class="btn-status ripple-host btn-interactive rounded-lg bg-daun px-4 py-2 text-sm font-bold text-white hover:bg-green-800">
                 <%= berikut[p.status][1] %>
               </button>
             <% } %>
@@ -79,7 +82,7 @@
 
 <%- include('partials/footer') %>
 
-<script>
+<script nonce="<%= locals.cspNonce || '' %>">
   document.querySelectorAll('.btn-status').forEach(function (btn) {
     btn.addEventListener('click', function () {
       btn.disabled = true;

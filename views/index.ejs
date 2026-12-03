@@ -1,15 +1,44 @@
 <%- include('partials/head') %>
 <%- include('partials/nav') %>
 
-<header class="bg-kacang text-kertas">
-  <div class="max-w-5xl mx-auto px-5 py-14">
-    <h1 class="font-serif text-4xl sm:text-5xl font-bold leading-tight"><%= app.name %></h1>
-    <p class="mt-3 text-lg text-kertas/80 max-w-xl"><%= app.tagline %></p>
-    <a href="/pesan" class="mt-7 inline-block rounded bg-cabe px-6 py-3 font-bold text-white hover:bg-red-700">Pesan sekarang</a>
+<header class="bg-gradient-to-br from-kacang via-[#4b2d1d] to-[#26150c] text-kertas border-b border-kertas/10">
+  <div class="max-w-5xl mx-auto px-5 py-14 grid gap-8 md:grid-cols-3 items-center page-enter">
+    <div class="md:col-span-2">
+      <span class="inline-flex items-center gap-2 rounded-full bg-kertas/10 border border-kertas/15 px-3 py-1 text-xs font-semibold text-kertas/90">
+        <span class="h-2 w-2 rounded-full bg-green-400 animate-pulse"></span>
+        Pesan langsung, tanpa antre
+      </span>
+      <h1 class="mt-4 font-serif text-4xl sm:text-5xl font-bold leading-tight"><%= app.name %></h1>
+      <p class="mt-3 text-lg text-kertas/80 max-w-xl"><%= app.tagline %></p>
+      <div class="mt-7 flex flex-wrap gap-3">
+        <a href="/pesan" class="ripple-host btn-interactive inline-flex items-center gap-2 rounded-lg bg-cabe px-6 py-3 font-bold text-white hover:bg-red-700">
+          Pesan sekarang
+          <span aria-hidden="true">&#8594;</span>
+        </a>
+        <a href="/chat" class="ripple-host btn-interactive inline-flex items-center gap-2 rounded-lg border border-kertas/30 bg-kertas/10 px-5 py-3 font-bold text-kertas hover:bg-kertas/20">
+          Tanya asisten AI
+        </a>
+      </div>
+    </div>
+
+    <div class="rounded-xl bg-kertas/10 border border-kertas/15 p-5 backdrop-blur-sm">
+      <p class="text-xs uppercase tracking-wider text-kertas/70 font-semibold">Ringkasan cepat</p>
+      <div class="mt-3 grid grid-cols-2 gap-3">
+        <div class="rounded-lg bg-black/20 p-3">
+          <p class="text-xs text-kertas/70">Menu siap</p>
+          <p class="mt-1 text-2xl font-bold"><%= produk.filter(function (p) { return p.tersedia; }).length %></p>
+        </div>
+        <div class="rounded-lg bg-black/20 p-3">
+          <p class="text-xs text-kertas/70">Total varian</p>
+          <p class="mt-1 text-2xl font-bold"><%= produk.length %></p>
+        </div>
+      </div>
+      <p class="mt-3 text-xs text-kertas/75">Klik kartu menu di bawah untuk langsung memilih pesananmu.</p>
+    </div>
   </div>
 </header>
 
-<main class="max-w-5xl mx-auto px-5">
+<main class="max-w-5xl mx-auto px-5 page-enter">
 
   <!-- Layanan -->
   <section class="mt-12">
@@ -17,11 +46,13 @@
     <p class="mt-1 text-sm text-kacang/70">Data dari <code>/api/layanan</code></p>
     <ul class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       <% layanan.forEach(function (l) { %>
-        <li class="rounded-lg bg-white border border-kacang/15 p-5 flex flex-col <%= l.tersedia ? '' : 'opacity-60' %>">
+        <li class="stagger-item card-interactive ripple-host rounded-xl bg-white border border-kacang/15 p-5 flex flex-col <%= l.tersedia ? '' : 'opacity-60' %>">
           <h3 class="font-bold text-lg"><%= l.nama %></h3>
           <p class="mt-2 text-sm text-kacang/80 flex-1"><%= l.deskripsi %></p>
           <% if (l.tersedia && l.tautan) { %>
-            <a href="<%= l.tautan %>" class="mt-4 text-sm font-bold text-cabe hover:underline">Buka layanan</a>
+            <a href="<%= l.tautan %>" class="mt-4 inline-flex items-center gap-1 text-sm font-bold text-cabe hover:underline">
+              Buka layanan <span aria-hidden="true">&#8594;</span>
+            </a>
           <% } else { %>
             <span class="mt-4 text-sm font-semibold text-kacang/70">Belum tersedia di versi ini</span>
           <% } %>
@@ -31,23 +62,45 @@
   </section>
 
   <!-- Menu -->
-  <section class="mt-14">
-    <div class="flex items-baseline justify-between flex-wrap gap-2">
-      <h2 class="font-serif text-2xl font-bold">Menu hari ini</h2>
+  <section class="mt-14" id="menu-section">
+    <div class="flex items-baseline justify-between flex-wrap gap-3">
+      <div>
+        <h2 class="font-serif text-2xl font-bold">Menu hari ini</h2>
+        <p class="mt-1 text-sm text-kacang/70">Klik kartu menu untuk memesan cepat atau filter kategori.</p>
+      </div>
       <span class="text-sm text-kacang/70"><%= produk.length %> item, data dari <code>/api/produk</code></span>
     </div>
-    <ul class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+
+    <div id="filter-kategori" class="mt-4 flex flex-wrap gap-2">
+      <% ['Semua', 'Makanan', 'Tambahan', 'Minuman', 'Pre-order'].forEach(function (kat, idx) { %>
+        <button type="button" data-filter="<%= kat %>"
+          class="ripple-host btn-interactive rounded-full px-4 py-1.5 text-xs font-bold border <%= idx === 0 ? 'bg-kacang text-kertas border-kacang' : 'bg-white text-kacang border-kacang/20 hover:border-kacang/50' %>">
+          <%= kat %>
+        </button>
+      <% }) %>
+    </div>
+
+    <ul id="daftar-menu" class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       <% produk.forEach(function (p) { %>
-        <li class="rounded-lg bg-white border border-kacang/15 p-5 flex flex-col <%= p.tersedia ? '' : 'opacity-60' %>">
+        <li data-menu-card data-kategori="<%= p.kategori %>" data-id="<%= p.id %>" data-tersedia="<%= p.tersedia ? '1' : '0' %>"
+            class="stagger-item card-interactive ripple-host rounded-xl bg-white border border-kacang/15 p-5 flex flex-col <%= p.tersedia ? 'cursor-pointer' : 'opacity-60' %>">
           <div class="flex items-start justify-between gap-3">
             <h3 class="font-bold text-lg leading-snug"><%= p.nama %></h3>
-            <span class="shrink-0 rounded px-2 py-0.5 text-xs font-semibold bg-daun/10 text-daun"><%= p.kategori %></span>
+            <span class="shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold bg-daun/10 text-daun"><%= p.kategori %></span>
           </div>
           <p class="mt-2 text-sm text-kacang/80 flex-1"><%= p.deskripsi %></p>
-          <p class="mt-3 text-xl font-bold text-cabe"><%= formatRupiah(p.harga) %></p>
-          <p class="mt-2 text-xs text-kacang/70">Pilihan: <%= p.kustomisasi.join(', ') %></p>
-          <% if (!p.tersedia) { %>
-            <p class="mt-3 text-xs font-semibold text-kacang/70">Belum tersedia</p>
+          <div class="mt-4 pt-3 border-t border-kacang/10 flex items-center justify-between gap-2">
+            <p class="text-xl font-bold text-cabe"><%= formatRupiah(p.harga) %></p>
+            <% if (p.tersedia) { %>
+              <a href="/pesan?pilih=<%= p.id %>" class="btn-interactive rounded-lg bg-cabe/10 text-cabe px-3 py-1.5 text-xs font-bold hover:bg-cabe hover:text-white">
+                Pesan +
+              </a>
+            <% } else { %>
+              <span class="text-xs font-semibold text-kacang/60">Belum tersedia</span>
+            <% } %>
+          </div>
+          <% if (p.kustomisasi && p.kustomisasi.length) { %>
+            <p class="mt-2 text-xs text-kacang/65">Pilihan: <%= p.kustomisasi.join(', ') %></p>
           <% } %>
         </li>
       <% }) %>
@@ -59,7 +112,7 @@
     <div class="flex items-center justify-between flex-wrap gap-2">
       <h2 class="font-serif text-2xl font-bold">Status server</h2>
       <p class="inline-flex items-center gap-2 text-sm font-semibold">
-        <span id="status-dot" class="h-2.5 w-2.5 rounded-full bg-yellow-500"></span>
+        <span id="status-dot" class="h-2.5 w-2.5 rounded-full bg-yellow-500 animate-pulse"></span>
         <span id="status-text">Mengecek server...</span>
       </p>
     </div>
@@ -69,7 +122,7 @@
         ['aplikasi', 'Aplikasi'], ['versi', 'Versi'], ['uptime', 'Waktu aktif'], ['waktu', 'Waktu server'],
         ['node', 'Node.js'], ['memori', 'Memori'], ['produk', 'Jumlah produk'], ['pesanan', 'Pesanan masuk']
       ].forEach(function (f) { %>
-        <div class="rounded-lg bg-white border border-kacang/15 p-4">
+        <div class="stagger-item card-interactive rounded-xl bg-white border border-kacang/15 p-4">
           <dt class="text-xs text-kacang/70"><%= f[1] %></dt>
           <dd id="st-<%= f[0] %>" class="mt-1 font-bold break-words">-</dd>
         </div>
@@ -80,7 +133,7 @@
 
 <%- include('partials/footer') %>
 
-<script>
+<script nonce="<%= locals.cspNonce || '' %>">
   function setText(id, v) { document.getElementById('st-' + id).textContent = v; }
   function formatUptime(detik) {
     var j = Math.floor(detik / 3600), m = Math.floor((detik % 3600) / 60), s = detik % 60;
@@ -90,7 +143,7 @@
     fetch('/api/status')
       .then(function (r) { return r.json(); })
       .then(function (d) {
-        document.getElementById('status-dot').className = 'h-2.5 w-2.5 rounded-full bg-green-600';
+        document.getElementById('status-dot').className = 'h-2.5 w-2.5 rounded-full bg-green-600 animate-pulse';
         document.getElementById('status-text').textContent = 'Server ' + d.status;
         setText('aplikasi', d.aplikasi);
         setText('versi', d.versi);
@@ -108,4 +161,37 @@
   }
   cekStatus();
   setInterval(cekStatus, 10000);
+
+  // Filter kategori interaktif + klik kartu menu
+  var filterBtns = document.querySelectorAll('[data-filter]');
+  var menuCards = document.querySelectorAll('[data-menu-card]');
+  filterBtns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var target = btn.dataset.filter;
+      filterBtns.forEach(function (b) {
+        var aktif = b === btn;
+        b.className = 'ripple-host btn-interactive rounded-full px-4 py-1.5 text-xs font-bold border ' +
+          (aktif ? 'bg-kacang text-kertas border-kacang shadow-sm' : 'bg-white text-kacang border-kacang/20 hover:border-kacang/50');
+      });
+      menuCards.forEach(function (card) {
+        var cocok = target === 'Semua' || card.dataset.kategori === target;
+        card.classList.toggle('hidden', !cocok);
+        if (cocok) {
+          card.classList.remove('slide-down');
+          void card.offsetWidth;
+          card.classList.add('slide-down');
+        }
+      });
+    });
+  });
+
+  menuCards.forEach(function (card) {
+    card.addEventListener('click', function (e) {
+      if (e.target.closest('a') || card.dataset.tersedia !== '1') return;
+      card.classList.add('ring-2', 'ring-cabe/60');
+      setTimeout(function () {
+        window.location.href = '/pesan?pilih=' + encodeURIComponent(card.dataset.id);
+      }, 150);
+    });
+  });
 </script>
