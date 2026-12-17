@@ -1,6 +1,6 @@
-const ProdukModel = require('../models/produkModel');
+const ProdukService = require('../services/produkService');
 const LayananModel = require('../models/layananModel');
-const PesananModel = require('../models/pesananModel');
+const PesananService = require('../services/pesananService');
 const config = require('../config/config');
 const { formatRupiah } = require('../utils/format');
 const { bersihkan } = require('../utils/sanitize');
@@ -11,19 +11,18 @@ const PageController = {
       title: 'Beranda',
       halaman: 'beranda',
       app: config.app,
-      produk: await ProdukModel.getAll(),
+      produk: await ProdukService.daftarSemua(),
       layanan: LayananModel.getAll(),
       formatRupiah,
     });
   },
 
   async pesan(req, res) {
-    const semua = await ProdukModel.getAll();
     res.render('pesan', {
       title: 'Buat Pesanan',
       halaman: 'pesan',
       app: config.app,
-      produk: semua.filter((p) => p.tersedia),
+      produk: await ProdukService.daftarTersedia(),
       formatRupiah,
     });
   },
@@ -33,8 +32,8 @@ const PageController = {
       title: 'Antrean Dapur',
       halaman: 'pesanan',
       app: config.app,
-      pesanan: (await PesananModel.getAll()).reverse(),
-      ringkasan: await PesananModel.ringkasanHariIni(),
+      pesanan: (await PesananService.daftarSemua()).reverse(),
+      ringkasan: await PesananService.ringkasanHariIni(),
       formatRupiah,
     });
   },
@@ -45,7 +44,7 @@ const PageController = {
       title: 'Kelola Produk',
       halaman: 'produk',
       app: config.app,
-      produk: cari ? await ProdukModel.cari(cari) : await ProdukModel.getAll(),
+      produk: cari ? await ProdukService.cariProduk(cari) : await ProdukService.daftarSemua(),
       cari,
       formatRupiah,
     });
