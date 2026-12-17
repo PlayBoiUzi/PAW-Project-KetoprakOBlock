@@ -17,5 +17,16 @@ module.exports = {
     password: process.env.DB_PASSWORD,
     database: process.env.DB_NAME,
   },
+  telegram: {
+    get botToken() {
+      return (process.env.TELEGRAM_BOT_TOKEN || '').trim();
+    },
+    get chatId() {
+      return (process.env.TELEGRAM_CHAT_ID || '').trim();
+    },
+    get pollingEnabled() {
+      return process.env.TELEGRAM_POLLING !== 'false';
+    },
+  },
 };
 
