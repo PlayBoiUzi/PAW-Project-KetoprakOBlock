@@ -13,6 +13,7 @@ const apiRoutes = require('./routes/apiRoutes');
 const chatRoutes = require('./routes/chatRoutes');
 const PageController = require('./controllers/pageController');
 const UserModel = require('./models/userModel');
+const TelegramBot = require('./services/telegramBot');
 
 const app = express();
 app.disable('x-powered-by');
@@ -72,10 +73,20 @@ async function saatMulai() {
     await pool.query('SELECT 1');
     console.log('Database PostgreSQL terhubung.');
     await UserModel.ensureTableAndSeed();
+    await TelegramBot.startPolling();
   } catch (err) {
     console.error('Database GAGAL terhubung:', err.message);
   }
 }
+
+process.once('SIGINT', () => {
+  TelegramBot.stopPolling();
+  process.exit(0);
+});
+process.once('SIGTERM', () => {
+  TelegramBot.stopPolling();
+  process.exit(0);
+});
 
 if (labAktif) {
   app.listen(config.port, '127.0.0.1', saatMulai); // lab rentan hanya untuk laptop sendiri
